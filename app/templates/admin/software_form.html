@@ -1,0 +1,69 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{% if software %}编辑软件{% else %}新建软件{% endif %} - 隐神软仓{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl">
+    <h1 class="text-2xl font-bold mb-6">
+        {% if software %}编辑软件{% else %}新建软件{% endif %}
+    </h1>
+
+    <form method="post"
+        action="{% if software %}/admin/softwares/{{ software.id }}{% else %}/admin/softwares{% endif %}"
+        class="bg-white rounded-xl shadow p-6 space-y-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">软件名 *</label>
+            <input type="text" name="name" required value="{{ software.name if software else '' }}"
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">一句话简介</label>
+            <input type="text" name="summary" value="{{ software.summary if software else '' }}"
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">详细描述 (Markdown)</label>
+            <textarea name="description" rows="8"
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm">{{ software.description if software else '' }}</textarea>
+        </div>
+        <div class="flex items-center">
+            <input type="checkbox" name="is_published" id="is_published"
+                {% if software and software.is_published %}checked{% endif %}
+                class="mr-2">
+            <label for="is_published" class="text-sm text-gray-700">发布到商店（访客可见）</label>
+        </div>
+        <div class="flex justify-end space-x-2">
+            <a href="/admin/softwares" class="px-4 py-2 border border-gray-300 rounded-lg text-sm">取消</a>
+            <button type="submit"
+                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                {% if software %}保存{% else %}创建{% endif %}
+            </button>
+        </div>
+    </form>
+
+    {% if software %}
+    <div class="bg-white rounded-xl shadow p-6 mt-6">
+        <h2 class="font-semibold text-lg mb-3">软件图标</h2>
+        {% if software.icon_path %}
+        <img src="{{ software.icon_path }}" class="max-w-24 max-h-24 rounded mb-3" alt="图标">
+        {% endif %}
+        <form hx-post="/admin/softwares/{{ software.id }}/icon" hx-encoding="multipart/form-data"
+            hx-target="#icon-result" class="flex items-center space-x-2">
+            <input type="file" name="icon" accept="image/*" required
+                class="text-sm">
+            <button type="submit"
+                class="bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded text-sm">
+                上传图标
+            </button>
+        </form>
+        <div id="icon-result"></div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow p-6 mt-6">
+        <h2 class="font-semibold text-lg mb-3">下一步</h2>
+        <a href="/admin/softwares/{{ software.id }}/versions"
+            class="text-blue-600 hover:underline">管理版本与上传安装包 →</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

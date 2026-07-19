@@ -1,0 +1,83 @@
+{% extends "admin/base.html" %}
+
+{% block title %}用户管理 - 隐神软仓{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-2xl font-bold">用户管理</h1>
+</div>
+
+<!-- 创建用户 -->
+<div class="bg-white rounded-xl shadow p-6 mb-6">
+    <h2 class="font-semibold text-lg mb-3">新建用户</h2>
+    <form method="post" action="/admin/users" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <input type="text" name="username" placeholder="用户名" required
+            class="px-3 py-2 border border-gray-300 rounded-lg">
+        <input type="password" name="password" placeholder="密码" required
+            class="px-3 py-2 border border-gray-300 rounded-lg">
+        <select name="role" required class="px-3 py-2 border border-gray-300 rounded-lg">
+            <option value="uploader">上传者</option>
+            <option value="super_admin">超级管理员</option>
+        </select>
+        <button type="submit"
+            class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+            创建
+        </button>
+    </form>
+</div>
+
+<!-- 用户列表 -->
+<div class="bg-white rounded-xl shadow overflow-hidden">
+    <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-gray-600">
+            <tr>
+                <th class="text-left px-4 py-3">用户名</th>
+                <th class="text-left px-4 py-3">角色</th>
+                <th class="text-left px-4 py-3">最近登录</th>
+                <th class="text-left px-4 py-3">创建时间</th>
+                <th class="text-right px-4 py-3">操作</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+        {% for u in users %}
+            <tr class="hover:bg-gray-50">
+                <td class="px-4 py-3 font-medium">
+                    {{ u.username }}
+                    {% if u.must_change_password %}
+                    <span class="ml-2 px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded text-xs">需改密</span>
+                    {% endif %}
+                </td>
+                <td class="px-4 py-3">
+                    {% if u.role == 'super_admin' %}
+                    <span class="px-2 py-0.5 bg-red-100 text-red-700 rounded text-xs">超级管理员</span>
+                    {% else %}
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-700 rounded text-xs">上传者</span>
+                    {% endif %}
+                </td>
+                <td class="px-4 py-3 text-gray-500">
+                    {{ u.last_login_at.strftime('%Y-%m-%d %H:%M') if u.last_login_at else '—' }}
+                </td>
+                <td class="px-4 py-3 text-gray-500">{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+                <td class="px-4 py-3 text-right space-x-2">
+                    <details class="inline-block relative">
+                        <summary class="cursor-pointer text-blue-600 hover:underline text-xs">重置密码</summary>
+                        <form method="post" action="/admin/users/{{ u.id }}/reset-password"
+                            class="absolute right-0 top-6 bg-white border rounded p-2 shadow-lg z-10 flex gap-1">
+                            <input type="password" name="new_password" placeholder="新密码" required
+                                class="px-2 py-1 border rounded text-xs">
+                            <button type="submit" class="bg-blue-600 text-white px-2 py-1 rounded text-xs">确定</button>
+                        </form>
+                    </details>
+                    {% if u.id != user.id %}
+                    <form method="post" action="/admin/users/{{ u.id }}/delete" class="inline"
+                        onsubmit="return confirm('确认删除用户 {{ u.username }}？')">
+                        <button type="submit" class="text-red-600 hover:underline text-xs">删除</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

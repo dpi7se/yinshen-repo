@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}管理后台 - 隐神软仓{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="flex">
+        <!-- 侧边栏 -->
+        <aside class="w-64 bg-gray-900 text-gray-300 min-h-screen p-4 fixed">
+            <div class="text-white font-bold text-xl mb-8 px-2">隐神软仓</div>
+            <nav class="space-y-1">
+                <a href="/admin" class="block px-3 py-2 rounded hover:bg-gray-800 {% if active_nav == 'dashboard' %}bg-gray-800 text-white{% endif %}">仪表盘</a>
+                <a href="/admin/softwares" class="block px-3 py-2 rounded hover:bg-gray-800 {% if active_nav == 'softwares' %}bg-gray-800 text-white{% endif %}">软件管理</a>
+                <a href="/admin/share-links" class="block px-3 py-2 rounded hover:bg-gray-800 {% if active_nav == 'share_links' %}bg-gray-800 text-white{% endif %}">分享链接</a>
+                {% if user.is_super_admin %}
+                <a href="/admin/users" class="block px-3 py-2 rounded hover:bg-gray-800 {% if active_nav == 'users' %}bg-gray-800 text-white{% endif %}">用户管理</a>
+                <a href="/admin/logs" class="block px-3 py-2 rounded hover:bg-gray-800 {% if active_nav == 'logs' %}bg-gray-800 text-white{% endif %}">下载日志</a>
+                {% endif %}
+            </nav>
+        </aside>
+
+        <!-- 主内容 -->
+        <main class="flex-1 ml-64 p-8">
+            <div class="flex justify-end mb-4">
+                <span class="text-sm text-gray-500 mr-4 self-center">{{ user.username }}</span>
+                <form method="post" action="/admin/logout">
+                    <button type="submit" class="text-sm text-gray-500 hover:text-red-600">退出</button>
+                </form>
+            </div>
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

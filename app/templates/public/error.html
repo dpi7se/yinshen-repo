@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}{{ code }} - 隐神软仓{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex items-center justify-center bg-gray-50">
+    <div class="text-center">
+        <div class="text-6xl font-bold text-gray-300 mb-4">{{ code }}</div>
+        <p class="text-gray-600 text-lg mb-6">{{ message }}</p>
+        <a href="/" class="inline-block text-blue-600 hover:underline">返回首页 →</a>
+    </div>
+</div>
+{% endblock %}

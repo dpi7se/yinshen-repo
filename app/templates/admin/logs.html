@@ -1,0 +1,75 @@
+{% extends "admin/base.html" %}
+
+{% block title %}下载日志 - 隐神软仓{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-2xl font-bold">下载日志</h1>
+    <p class="text-gray-500 text-sm mt-1">共 {{ total }} 条记录</p>
+</div>
+
+{% if logs %}
+<div class="bg-white rounded-xl shadow overflow-hidden">
+    <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-gray-600">
+            <tr>
+                <th class="text-left px-4 py-3">时间</th>
+                <th class="text-left px-4 py-3">文件</th>
+                <th class="text-left px-4 py-3">分享链接</th>
+                <th class="text-left px-4 py-3">IP</th>
+                <th class="text-left px-4 py-3">状态</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+        {% for log in logs %}
+            <tr class="hover:bg-gray-50">
+                <td class="px-4 py-3 text-gray-500 whitespace-nowrap">
+                    {{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                </td>
+                <td class="px-4 py-3">
+                    {% if log.package_file %}
+                    {{ log.package_file.original_filename }}
+                    {% if log.package_file.platform %}
+                    <span class="ml-1 px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs">{{ log.package_file.platform.code }}</span>
+                    {% endif %}
+                    {% else %}
+                    —
+                    {% endif %}
+                </td>
+                <td class="px-4 py-3 font-mono text-xs">
+                    {% if log.share_link %}
+                    {{ log.share_link.token[:8] }}...
+                    {% else %}
+                    —
+                    {% endif %}
+                </td>
+                <td class="px-4 py-3 text-gray-500 font-mono text-xs">{{ log.ip }}</td>
+                <td class="px-4 py-3">
+                    {% if log.success %}
+                    <span class="px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs">成功</span>
+                    {% else %}
+                    <span class="px-2 py-0.5 bg-red-100 text-red-700 rounded text-xs">失败</span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- 分页 -->
+<div class="mt-4 flex justify-center items-center gap-2 text-sm">
+    {% if page > 1 %}
+    <a href="?page={{ page - 1 }}" class="px-3 py-1 border rounded hover:bg-gray-50">上一页</a>
+    {% endif %}
+    <span class="px-3 py-1 text-gray-500">第 {{ page }} 页</span>
+    {% if logs | length == page_size %}
+    <a href="?page={{ page + 1 }}" class="px-3 py-1 border rounded hover:bg-gray-50">下一页</a>
+    {% endif %}
+</div>
+{% else %}
+<div class="bg-white rounded-xl shadow p-12 text-center text-gray-500">
+    暂无下载记录
+</div>
+{% endif %}
+{% endblock %}

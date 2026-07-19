@@ -1,0 +1,49 @@
+{% extends "admin/base.html" %}
+
+{% block title %}仪表盘 - 隐神软仓{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-2xl font-bold">仪表盘</h1>
+    <p class="text-gray-500 text-sm mt-1">欢迎回来，{{ user.username }}</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white rounded-xl shadow p-5">
+        <div class="text-gray-500 text-sm">软件总数</div>
+        <div class="text-3xl font-bold text-gray-900 mt-2">{{ stats.softwares }}</div>
+    </div>
+    <div class="bg-white rounded-xl shadow p-5">
+        <div class="text-gray-500 text-sm">安装包文件</div>
+        <div class="text-3xl font-bold text-gray-900 mt-2">{{ stats.files }}</div>
+    </div>
+    <div class="bg-white rounded-xl shadow p-5">
+        <div class="text-gray-500 text-sm">分享链接</div>
+        <div class="text-3xl font-bold text-gray-900 mt-2">{{ stats.share_links }}</div>
+    </div>
+    <div class="bg-white rounded-xl shadow p-5">
+        <div class="text-gray-500 text-sm">总下载次数</div>
+        <div class="text-3xl font-bold text-gray-900 mt-2">{{ stats.downloads }}</div>
+    </div>
+</div>
+
+<div class="bg-white rounded-xl shadow p-6">
+    <h2 class="font-semibold text-lg mb-3">快速入口</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+        <a href="/admin/softwares/new" class="bg-blue-50 hover:bg-blue-100 text-blue-700 p-3 rounded text-center">
+            新建软件
+        </a>
+        <a href="/admin/softwares" class="bg-gray-50 hover:bg-gray-100 text-gray-700 p-3 rounded text-center">
+            软件列表
+        </a>
+        <a href="/admin/share-links" class="bg-gray-50 hover:bg-gray-100 text-gray-700 p-3 rounded text-center">
+            分享链接
+        </a>
+        {% if user.is_super_admin %}
+        <a href="/admin/users" class="bg-gray-50 hover:bg-gray-100 text-gray-700 p-3 rounded text-center">
+            用户管理
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

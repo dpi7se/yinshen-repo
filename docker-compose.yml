@@ -1,0 +1,24 @@
+version: "3.8"
+services:
+  yinshen-repo:
+    build: .
+    image: yinshen-repo:latest
+    container_name: yinshen-repo
+    restart: unless-stopped
+    ports:
+      - "8421:8000"
+    volumes:
+      # 数据库
+      - ./data/db:/data/db
+      # 安装包存储 - 改为 NAS 本地硬盘路径后即不占用容器空间
+      - ./data/files:/data/files
+      # 软件图标
+      - ./data/icons:/data/icons
+      # 配置（含 SECRET_KEY 持久化）
+      - ./data/config:/data/config
+    environment:
+      - SECRET_KEY=${SECRET_KEY:-}
+      - ADMIN_BOOTSTRAP_USERNAME=${ADMIN_BOOTSTRAP_USERNAME:-admin}
+      - ADMIN_BOOTSTRAP_PASSWORD=${ADMIN_BOOTSTRAP_PASSWORD:-changeme123}
+      - MAX_UPLOAD_SIZE_MB=${MAX_UPLOAD_SIZE_MB:-2048}
+      - DATA_DIR=/data

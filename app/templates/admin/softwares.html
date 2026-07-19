@@ -1,0 +1,59 @@
+{% extends "admin/base.html" %}
+
+{% block title %}软件管理 - 隐神软仓{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold">软件管理</h1>
+    <a href="/admin/softwares/new"
+        class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+        + 新建软件
+    </a>
+</div>
+
+{% if softwares %}
+<div class="bg-white rounded-xl shadow overflow-hidden">
+    <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-gray-600">
+            <tr>
+                <th class="text-left px-4 py-3">名称</th>
+                <th class="text-left px-4 py-3">简介</th>
+                <th class="text-left px-4 py-3">版本数</th>
+                <th class="text-left px-4 py-3">状态</th>
+                <th class="text-left px-4 py-3">创建时间</th>
+                <th class="text-right px-4 py-3">操作</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+        {% for sw in softwares %}
+            <tr class="hover:bg-gray-50">
+                <td class="px-4 py-3 font-medium">{{ sw.name }}</td>
+                <td class="px-4 py-3 text-gray-500">{{ sw.summary or '—' }}</td>
+                <td class="px-4 py-3">{{ sw.versions | length }}</td>
+                <td class="px-4 py-3">
+                    {% if sw.is_published %}
+                    <span class="px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs">已发布</span>
+                    {% else %}
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-xs">草稿</span>
+                    {% endif %}
+                </td>
+                <td class="px-4 py-3 text-gray-500">{{ sw.created_at.strftime('%Y-%m-%d') }}</td>
+                <td class="px-4 py-3 text-right space-x-2">
+                    <a href="/admin/softwares/{{ sw.id }}/edit" class="text-blue-600 hover:underline">编辑</a>
+                    <a href="/admin/softwares/{{ sw.id }}/versions" class="text-blue-600 hover:underline">版本</a>
+                    <form method="post" action="/admin/softwares/{{ sw.id }}/delete" class="inline"
+                        onsubmit="return confirm('确认删除软件「{{ sw.name }}」及其所有版本和文件？')">
+                        <button type="submit" class="text-red-600 hover:underline">删除</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="bg-white rounded-xl shadow p-12 text-center text-gray-500">
+    暂无软件，点击右上角"新建软件"开始
+</div>
+{% endif %}
+{% endblock %}
